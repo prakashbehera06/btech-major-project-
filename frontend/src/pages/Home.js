@@ -385,7 +385,7 @@ const Home = () => {
         price: product.price,
         image: product.image
       });
-      alert('Product added to Cart!');
+      alert('the item is added to cart');
     } catch (err) {
       alert('Failed to add to cart: ' + err.message);
     }

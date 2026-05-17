@@ -6,7 +6,7 @@ const { verifyToken, isAdmin } = require('../middleware/auth');
 // POST: Submit a review (Customer)
 router.post('/add', verifyToken, async (req, res) => {
   try {
-    const { productId, rating, comment } = req.body;
+    const { productId, productName, rating, comment } = req.body;
     
     let sentiment = 'Neutral'; // Default in case ML is completely down
     
@@ -30,6 +30,7 @@ router.post('/add', verifyToken, async (req, res) => {
 
     const newReview = new Review({
       product: productId,
+      productName: productName,
       user: req.user.id,
       userName: req.user.name,
       rating,

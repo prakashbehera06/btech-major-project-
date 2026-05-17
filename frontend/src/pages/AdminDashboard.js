@@ -438,7 +438,7 @@ const ReviewsTab = ({ reviews, setReviews }) => {
                   <span className="text-yellow-500 text-sm">{'⭐'.repeat(r.rating)}</span>
                   <span className="text-xs text-gray-400">{new Date(r.createdAt).toLocaleDateString()}</span>
                 </div>
-                <p className="text-sm text-gray-500 mb-2">{r.product?.name && <span className="text-indigo-600 font-medium">re: {r.product.name}</span>}</p>
+                <p className="text-sm text-gray-500 mb-2">{(r.productName || r.product?.name || (typeof r.product === 'string' ? r.product : null)) && <span className="text-indigo-600 font-medium">re: {r.productName || r.product?.name || r.product}</span>}</p>
                 <p className="text-gray-700 text-sm">{r.comment}</p>
               </div>
               <div className="flex flex-col items-end gap-2 ml-4">

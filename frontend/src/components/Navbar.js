@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { ShoppingCart, LogIn, LogOut, ShieldCheck, Home as HomeIcon, User, Search } from 'lucide-react';
+import { ShoppingCart, LogIn, LogOut, ShieldCheck, Home as HomeIcon, User, Search, ArrowLeft } from 'lucide-react';
+import { getUserProfile } from '../api';
 
 function Navbar() {
   const [token, setToken] = useState(localStorage.getItem('token'));
@@ -14,6 +15,7 @@ function Navbar() {
   const isLoginPage = location.pathname === '/login';
   const isRecommendationsTab = location.pathname === '/admin' && urlSearchParams.get('tab') === 'recommendations';
   const showSearch = isHomePage || isRecommendationsTab;
+  const [cartCount, setCartCount] = useState(0);
 
   // Auth sync
   useEffect(() => {
@@ -28,6 +30,30 @@ function Navbar() {
       window.removeEventListener('authChange', syncAuth);
     };
   }, []);
+
+  // Cart sync
+  useEffect(() => {
+    const fetchCart = async () => {
+      if (token) {
+        try {
+          const { data } = await getUserProfile();
+          setCartCount(data.cart?.reduce((acc, item) => acc + item.quantity, 0) || 0);
+        } catch (e) {}
+      } else {
+        setCartCount(0);
+      }
+    };
+    
+    fetchCart();
+
+    const syncCart = () => fetchCart();
+    window.addEventListener('cartUpdated', syncCart);
+    window.addEventListener('authChange', syncCart);
+    return () => {
+      window.removeEventListener('cartUpdated', syncCart);
+      window.removeEventListener('authChange', syncCart);
+    };
+  }, [token]);
 
   // Scroll listener
   useEffect(() => {
@@ -117,6 +143,11 @@ function Navbar() {
 
           {/* Nav Links */}
           <div className={`flex items-center space-x-4 font-medium flex-shrink-0 text-sm ${textColor}`}>
+            {!isHomePage && (
+              <button onClick={() => navigate(-1)} className={`flex items-center gap-1 transition-colors ${hoverColor}`}>
+                <ArrowLeft size={16} /> Back
+              </button>
+            )}
             <Link to="/" className={`flex items-center gap-1 transition-colors ${hoverColor}`}>
               <HomeIcon size={16} /> Home
             </Link>
@@ -131,6 +162,16 @@ function Navbar() {
                 {role === 'admin' && (
                   <Link to="/admin" className={`flex items-center gap-1 transition-colors ${hoverColor}`}>
                     <ShieldCheck size={16} /> Admin
+                  </Link>
+                )}
+                {role !== 'admin' && (
+                  <Link to="/profile?tab=cart" className={`relative flex items-center gap-1 transition-colors ${hoverColor}`}>
+                    <ShoppingCart size={20} />
+                    {cartCount > 0 && (
+                      <span className="absolute -top-1.5 -right-2.5 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center shadow-sm">
+                        {cartCount}
+                      </span>
+                    )}
                   </Link>
                 )}
                 <button

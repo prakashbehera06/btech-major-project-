@@ -78,7 +78,8 @@ const ProductDetails = () => {
         price: product.price,
         image: product.image
       });
-      alert('Product added to your Cart! You can view it in your Profile.');
+      window.dispatchEvent(new Event('cartUpdated'));
+      alert('the item is added to cart');
     } catch (err) {
       alert('Failed to add to cart');
     } finally {
@@ -139,7 +140,7 @@ const ProductDetails = () => {
     }
     setSubmittingReview(true);
     try {
-      await addReview({ productId: product._id, rating, comment });
+      await addReview({ productId: product._id, productName: product.name, rating, comment });
       alert('Review submitted successfully!');
       setComment('');
       setRating(5);
