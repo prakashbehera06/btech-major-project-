@@ -160,10 +160,26 @@ router.get('/analytics', async (req, res) => {
 router.get('/reviews', async (req, res) => {
   try {
     const reviews = await Review.find()
-      .populate('product', 'name image')
       .populate('user', 'name')
+      .lean()
       .sort({ createdAt: -1 });
-    res.json(reviews);
+
+    const mongoose = require('mongoose');
+    
+    const populatedReviews = await Promise.all(reviews.map(async (r) => {
+      if (!r.productName && r.product) {
+        let productDoc = await Product.findOne({ amazon_id: r.product });
+        if (!productDoc && mongoose.Types.ObjectId.isValid(r.product)) {
+          productDoc = await Product.findById(r.product);
+        }
+        if (productDoc) {
+          r.productName = productDoc.name;
+        }
+      }
+      return r;
+    }));
+
+    res.json(populatedReviews);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
